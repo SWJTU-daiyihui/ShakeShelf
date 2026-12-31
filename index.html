@@ -16,6 +16,7 @@
   />
   <link rel="stylesheet" href="/src/styles/tokens.css" />
   <link rel="stylesheet" href="/src/styles/capsule.css" />
+  <link rel="stylesheet" href="/src/styles/evolution.css" />
 </head>
 <body class="shelf-body" data-layout="capsule">
   <!-- Edge-Docked Mini Pill State (Active when isDockedCollapsed === true) -->
@@ -76,12 +77,11 @@
             </div>
           </div>
 
-          <div id="shake-radar-pill" class="shake-radar-pill" title="60Hz 零钩子光标摇晃采样状态">
-            <span class="radar-dot" aria-hidden="true"></span>
-            <span id="shake-radar-text">摇一摇监听 · 已召唤 0 次</span>
-          </div>
-
           <div class="topbar-actions">
+            <button id="btn-open-wish" class="evo-wish-btn" type="button" title="许愿新功能或反馈 Bug（AI 每日巡检自动开发）">
+              <span>💡 许愿</span>
+            </button>
+
             <button id="btn-toggle-pin" class="icon-btn is-pinned" type="button" title="切换窗口始终置顶">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="12" y1="17" x2="12" y2="22" />
@@ -105,6 +105,25 @@
             </button>
           </div>
         </header>
+
+        <!-- Radar & Online Version Check Sub-bar -->
+        <div class="capsule-evo-subbar">
+          <div id="shake-radar-pill" class="shake-radar-pill" title="60Hz 零钩子光标摇晃采样状态">
+            <span class="radar-dot" aria-hidden="true"></span>
+            <span id="shake-radar-text">摇一摇监听 · 已召唤 0 次</span>
+          </div>
+
+          <button id="btn-check-update" class="evo-version-pill" type="button" title="检查 GitHub 最新版本更新">
+            <span id="app-version-badge" class="evo-version-num">v0.2.0</span>
+            <span>·</span>
+            <span id="check-update-label">检查更新</span>
+          </button>
+        </div>
+
+        <!-- In-App Online Update Notification Banner -->
+        <div id="update-notify-banner" class="evo-update-banner" role="status" hidden>
+          <span id="update-notify-text">✨ 发现新版本 v0.3.0 · 点此查看更新 &amp; 一键下载升级</span>
+        </div>
 
         <!-- 2. Multi-Basket Switcher Tabs -->
         <nav id="basket-tabs-bar" class="basket-tabs-bar" aria-label="多工作篮分区">
@@ -397,6 +416,72 @@
       <div class="modal-footer">
         <button id="btn-preview-download" class="btn" type="button" hidden>下载此文件</button>
         <button id="btn-preview-ok" class="btn btn-magnetic" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       Modal 5 & 6: v0.2.0 Online Update Modal & Wish/Feedback Cabin Modal
+       ==================================================================== -->
+  <div id="update-modal" class="evo-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="update-modal-title" hidden>
+    <div class="evo-modal-card">
+      <div class="evo-modal-header">
+        <div>
+          <h2 id="update-modal-title" class="evo-modal-title">✨ 发现新版本 v0.3.0</h2>
+          <p class="evo-modal-sub">GitHub Actions 官方透明构建 · 绿色单文件免安装即下即用</p>
+        </div>
+        <button id="btn-close-update-modal" class="evo-close-btn" type="button" aria-label="关闭更新提示">✕</button>
+      </div>
+      <div class="evo-modal-body">
+        <span id="update-version-compare" class="evo-version-compare-pill">当前 v0.2.0 → 最新版 v0.3.0</span>
+        <div id="update-changelog-body" class="evo-changelog-box"></div>
+        <button id="btn-download-portable-update" class="evo-primary-cta" type="button">
+          <span>⚡ 一键下载绿色免安装新版 Portable.exe</span>
+        </button>
+      </div>
+      <div class="evo-modal-footer">
+        <button id="btn-open-release-page" class="evo-secondary-btn" type="button">查看 GitHub Release 详情</button>
+        <button id="btn-dismiss-update" class="evo-secondary-btn" type="button">稍后提醒</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="wish-modal" class="evo-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wish-modal-title" hidden>
+    <div class="evo-modal-card">
+      <div class="evo-modal-header">
+        <div>
+          <h2 id="wish-modal-title" class="evo-modal-title">🧬 听劝进化舱 · 许愿新功能 / 报 Bug</h2>
+          <p class="evo-modal-sub">你的每一个想法都会进入开源许愿池，由 AI 进化流水线每日巡检自动开发</p>
+        </div>
+        <button id="btn-close-wish-modal" class="evo-close-btn" type="button" aria-label="关闭许愿舱">✕</button>
+      </div>
+      <div class="evo-modal-body">
+        <div class="evo-type-tabs" role="tablist">
+          <button id="btn-wish-tab-feature" class="evo-type-tab is-active" type="button">💡 许愿新功能</button>
+          <button id="btn-wish-tab-bug" class="evo-type-tab" type="button">🐛 反馈问题</button>
+        </div>
+
+        <input
+          id="wish-title-input"
+          class="evo-wish-input"
+          type="text"
+          placeholder="一句话描述你想加的功能或遇到的问题..."
+          maxlength="96"
+        />
+
+        <div class="evo-chips-wrap">
+          <span class="evo-chips-label">点击高频灵感一键填入：</span>
+          <div id="wish-inspiration-chips" class="evo-chips-row"></div>
+        </div>
+
+        <div id="wish-url-preview" class="evo-url-preview"></div>
+
+        <button id="btn-submit-wish" class="evo-primary-cta" type="button">
+          <span>🚀 提交到 GitHub 进化池（AI 每日自动认领开发）</span>
+        </button>
+      </div>
+      <div class="evo-modal-footer">
+        <button id="btn-cancel-wish" class="evo-secondary-btn" type="button">取消</button>
       </div>
     </div>
   </div>

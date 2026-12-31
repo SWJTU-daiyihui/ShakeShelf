@@ -1,0 +1,39 @@
+name: "🐛 问题反馈 / 兼容性报错"
+description: "反馈使用中遇到的问题，帮助软件自动修复升级"
+title: "[反馈] "
+labels:
+  - "bug"
+  - "ai-evolve"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        🛠️ 感谢反馈问题！请简单描述现象，AI 进化流水线会自动排查修复并在 Windows 云端验证打包。
+  - type: textarea
+    id: problem_detail
+    attributes:
+      label: "发生了什么问题"
+      description: "请描述报错提示、操作步骤，或往哪款软件粘贴/拖拽时遇到问题"
+      placeholder: "例如：在左右双屏不同缩放比例下，点击贴边隐身时胶囊停在了主副屏交界处..."
+    validations:
+      required: true
+  - type: dropdown
+    id: windows_version
+    attributes:
+      label: "Windows 系统版本"
+      options:
+        - "Windows 11 (64-bit)"
+        - "Windows 10 (64-bit)"
+        - "其他系统环境"
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: app_version
+    attributes:
+      label: "软件版本号"
+      description: "可在软件顶部栏查看当前版本号"
+      value: "v0.2.0"
+      placeholder: "v0.2.0"
+    validations:
+      required: true

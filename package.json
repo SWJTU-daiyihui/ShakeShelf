@@ -1,7 +1,7 @@
 {
   "name": "shakeshelf",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ShakeShelf (摇摇匣) — Windows 摇一摇悬浮超级中转站与一键去隐私拼长图工具",
   "type": "module",
   "scripts": {

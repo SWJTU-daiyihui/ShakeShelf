@@ -2,6 +2,7 @@ pub mod clipboard_win;
 pub mod magic;
 pub mod models;
 pub mod shake;
+pub mod updater;
 
 use std::collections::HashSet;
 use std::fs;
@@ -1034,6 +1035,16 @@ fn run_demo_showcase(
     Ok(snap)
 }
 
+#[tauri::command]
+fn get_app_version() -> String {
+    env!("CARGO_PKG_VERSION").to_string()
+}
+
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    updater::open_validated_external_url(&url)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let shared_state = SharedShelfState::default();
@@ -1061,6 +1072,8 @@ pub fn run() {
             update_config,
             set_dock_collapsed,
             run_demo_showcase,
+            get_app_version,
+            open_external_url,
         ])
         .on_window_event(|window, event| {
             if let WindowEvent::DragDrop(drag_ev) = event {

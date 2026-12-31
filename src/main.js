@@ -3,6 +3,7 @@
 // ==========================================================================
 
 import { bridge } from './bridge.js';
+import { initEvolutionCenter } from './evolution.js';
 
 const state = {
   theme: localStorage.getItem('shakeshelf-theme') === 'obsidian' ? 'obsidian' : 'mica',
@@ -992,6 +993,13 @@ async function bootstrap() {
     console.warn('[ShakeShelf] Initial state load warning:', err);
     renderAll();
   }
+
+  await initEvolutionCenter({
+    repoName: 'ShakeShelf',
+    bridge,
+    showToast,
+    inspirations: ['全局快捷键召唤', '图片批量压缩体积', '支持开机自启'],
+  });
 }
 
 void bootstrap();

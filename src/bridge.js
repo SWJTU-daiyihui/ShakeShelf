@@ -579,6 +579,27 @@ export const bridge = {
     return () => browserListeners['shake-summoned'].delete(callback);
   },
 
+  async getAppVersion() {
+    if (isTauriRuntime()) {
+      return await invoke('get_app_version');
+    }
+    return '0.2.0';
+  },
+
+  async openExternalUrl(url) {
+    const targetUrl = String(url || '').trim();
+    if (!targetUrl) return;
+    if (typeof window !== 'undefined') {
+      window.__lastOpenedExternalUrl = targetUrl;
+    }
+    if (isTauriRuntime()) {
+      return await invoke('open_external_url', { url: targetUrl });
+    }
+    if (typeof window !== 'undefined' && typeof window.open === 'function') {
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    }
+  },
+
   async onDragHover(callback) {
     if (isTauriRuntime()) {
       return await listen('drag-hover', (ev) => callback(Boolean(ev.payload)));
