@@ -1,6 +1,6 @@
 [package]
 name = "shakeshelf"
-version = "0.2.0"
+version = "0.2.1"
 description = "ShakeShelf（摇摇匣）— Windows 摇一摇悬浮文件中转站"
 authors = ["ShakeShelf Team"]
 edition = "2021"

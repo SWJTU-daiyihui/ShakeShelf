@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ShakeShelf (摇摇匣) — Tactile Mica Capsule & Wide Workbench Stylesheet
+   ShakeShelf (摇摇匣) — Tactile Mica Capsule & Wide Workbench (v0.2.1 Apple HIG)
    ========================================================================== */
 
 body.shelf-body {
@@ -8,7 +8,7 @@ body.shelf-body {
   color: var(--ink-primary);
   position: relative;
   overflow-x: hidden;
-  transition: background-color 200ms ease, color 200ms ease;
+  transition: background-color 200ms var(--ease-apple-out), color 200ms var(--ease-apple-out);
 }
 
 /* Tactile Stone / Mica Noise Grain */
@@ -37,6 +37,7 @@ body.shelf-body::before {
   position: relative;
 }
 
+/* 4-Layer Liquid Glass Floating Stage Header Pill */
 .browser-stage-bar {
   width: 100%;
   max-width: 980px;
@@ -44,11 +45,13 @@ body.shelf-body::before {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 7px 14px;
+  padding: 6px 12px;
   border-radius: var(--radius-pill);
-  background: var(--bg-card);
-  border: 1px solid var(--border-default);
-  box-shadow: var(--shadow-xs);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border-outer);
+  box-shadow: var(--glass-shadow-chrome);
   font-size: 12px;
   color: var(--ink-secondary);
 }
@@ -65,34 +68,49 @@ body.shelf-body::before {
   color: var(--accent-magnetic);
   background: var(--accent-magnetic-soft);
   border: 1px solid var(--accent-magnetic-border);
-  padding: 1px 8px;
+  padding: 2px 9px;
   border-radius: var(--radius-pill);
   font-size: 11px;
+  letter-spacing: 0.012em;
 }
 
+/* Concentric Apple Segmented Switcher: outer 12px = inner 9px + 3px padding */
 .viewport-mode-switch {
   display: inline-flex;
-  background: var(--bg-tray);
-  padding: 2px;
-  border-radius: var(--radius-pill);
+  background: var(--segmented-track-bg);
+  padding: 3px;
+  border-radius: 12px;
   border: 1px solid var(--border-subtle);
 }
 
 .vp-mode-btn {
   border: none;
   background: transparent;
-  padding: 3px 11px;
-  border-radius: var(--radius-pill);
+  padding: 4px 11px;
+  border-radius: 9px;
   font-size: 11.5px;
   font-weight: 600;
+  letter-spacing: 0.006em;
   color: var(--ink-secondary);
-  transition: all 140ms ease;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 150ms var(--ease-apple-out),
+    color 150ms var(--ease-apple-out),
+    box-shadow 150ms var(--ease-apple-out);
+}
+
+.vp-mode-btn:hover {
+  color: var(--ink-primary);
+}
+
+.vp-mode-btn:active {
+  transform: scale(0.96);
 }
 
 .vp-mode-btn.is-active {
-  background: var(--bg-card);
+  background: var(--segmented-pill-bg);
   color: var(--ink-primary);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--segmented-pill-shadow);
 }
 
 /* Simulated Desktop Folder Chips flanking the floating capsule in Browser Capsule mode */
@@ -116,32 +134,37 @@ body.shelf-body::before {
 .ambient-folder-card {
   background: var(--bg-card-subtle);
   border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-md);
+  border-radius: 14px;
   padding: 11px 13px;
   display: flex;
   flex-direction: column;
   gap: 4px;
   opacity: 0.88;
-  transition: transform 180ms ease, border-color 180ms ease, opacity 180ms ease;
+  transition:
+    transform 180ms var(--ease-apple-out),
+    border-color 180ms var(--ease-apple-out),
+    opacity 180ms var(--ease-apple-out);
 }
 
 .ambient-folder-card.is-pulsing {
   border-style: solid;
   border-color: var(--accent-magnetic);
   opacity: 1;
-  transform: translateX(4px);
+  transform: translate3d(4px, 0, 0);
   box-shadow: var(--shadow-card);
 }
 
 .ambient-folder-path {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
+  letter-spacing: 0.01em;
   color: var(--ink-muted);
 }
 
 .ambient-folder-file {
   font-size: 12.5px;
   font-weight: 700;
+  letter-spacing: -0.004em;
   color: var(--ink-primary);
   display: flex;
   align-items: center;
@@ -149,7 +172,8 @@ body.shelf-body::before {
 }
 
 /* ==========================================================================
-   The ShakeShelf Floating Capsule Container
+   The ShakeShelf Floating Capsule Container (Concentric 24px outer radius)
+   No width/height layout transitions — 60fps compositor discipline!
    ========================================================================== */
 .shelf-capsule {
   width: 440px;
@@ -163,7 +187,6 @@ body.shelf-body::before {
   flex-direction: column;
   overflow: hidden;
   position: relative;
-  transition: width 240ms var(--ease-spring), height 240ms var(--ease-spring);
 }
 
 /* Wide Workbench Mode in Browser */
@@ -247,41 +270,57 @@ body.is-tauri-native .shelf-capsule {
 }
 
 /* ==========================================================================
-   Edge-Docked Mini Pill State (isDockedCollapsed === true)
+   Edge-Docked Mini Pill State — 4-Layer Liquid Glass Floating Capsule
    ========================================================================== */
 .edge-dock-pill {
   position: fixed;
   top: 50%;
   right: 0;
-  transform: translateY(-50%);
+  transform: translate3d(0, -50%, 0);
   z-index: 600;
-  background: var(--ink-primary);
-  color: var(--bg-card);
-  border: 1px solid var(--border-strong);
+  background: var(--glass-edge-pill-fill);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-right: none;
-  border-radius: 14px 0 0 14px;
-  padding: 12px 13px;
-  box-shadow: var(--shadow-modal);
+  border-radius: 16px 0 0 16px;
+  padding: 12px 14px;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 12px 30px rgba(0, 0, 0, 0.36);
   display: flex;
   align-items: center;
   gap: 9px;
   font-size: 13px;
   font-weight: 700;
-  transition: padding-right 150ms ease, background-color 150ms ease;
+  letter-spacing: -0.004em;
+  transition:
+    transform 120ms var(--ease-apple-out),
+    background-color 150ms var(--ease-apple-out);
 }
 
 .edge-dock-pill[data-side="left"] {
   right: auto;
   left: 0;
-  border-right: 1px solid var(--border-strong);
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
   border-left: none;
-  border-radius: 0 14px 14px 0;
+  border-radius: 0 16px 16px 0;
 }
 
 .edge-dock-pill:hover {
-  padding-right: 18px;
+  transform: translate3d(-3px, -50%, 0);
   background: var(--accent-magnetic);
   color: #FFFFFF;
+}
+
+.edge-dock-pill[data-side="left"]:hover {
+  transform: translate3d(3px, -50%, 0);
+}
+
+.edge-dock-pill:active {
+  transform: translate3d(0, -50%, 0) scale(0.97);
 }
 
 .edge-dock-count {
@@ -295,6 +334,7 @@ body.is-tauri-native .shelf-capsule {
   background: var(--accent-magnetic);
   color: #FFFFFF;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
 }
 
@@ -316,18 +356,30 @@ body.is-tauri-native .edge-dock-pill {
   justify-content: center;
 }
 
+body.is-tauri-native .edge-dock-pill:hover {
+  transform: none;
+}
+
+body.is-tauri-native .edge-dock-pill:active {
+  transform: scale(0.98);
+}
+
 /* ==========================================================================
-   1. Top Capsule Header Bar
+   1. Top Capsule Header Bar — 4-Layer Liquid Glass Functional Chrome
    ========================================================================== */
 .capsule-topbar {
   padding: 11px 14px 9px;
-  background: var(--bg-card);
-  border-bottom: 1px solid var(--border-subtle);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--glass-border-outer);
+  box-shadow: var(--glass-shadow-chrome);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
+  z-index: 15;
 }
 
 .brand-cluster {
@@ -347,7 +399,9 @@ body.is-tauri-native .edge-dock-pill {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(224, 90, 51, 0.25);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+    0 2px 6px rgba(224, 90, 51, 0.26);
 }
 
 .brand-titles {
@@ -358,14 +412,16 @@ body.is-tauri-native .edge-dock-pill {
 
 .brand-h1 {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
 }
 
 .brand-sub {
   font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.012em;
   color: var(--ink-muted);
 }
 
@@ -380,6 +436,8 @@ body.is-tauri-native .edge-dock-pill {
   color: var(--accent-shield);
   font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -394,7 +452,7 @@ body.is-tauri-native .edge-dock-pill {
   height: 6.5px;
   border-radius: 50%;
   background: currentColor;
-  animation: radarPulse 1.8s ease-in-out infinite;
+  animation: radarPulse 1.8s var(--ease-apple-inout) infinite;
 }
 
 .shake-radar-pill[data-disabled="true"] .radar-dot {
@@ -409,10 +467,10 @@ body.is-tauri-native .edge-dock-pill {
 }
 
 .icon-btn {
-  height: 28px;
-  min-width: 28px;
+  height: 29px;
+  min-width: 29px;
   padding: 0 7px;
-  border-radius: var(--radius-xs);
+  border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink-secondary);
@@ -422,13 +480,21 @@ body.is-tauri-native .edge-dock-pill {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  transition: all 130ms ease;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 130ms var(--ease-apple-out),
+    border-color 130ms var(--ease-apple-out),
+    color 130ms var(--ease-apple-out);
 }
 
 .icon-btn:hover {
-  background: var(--bg-tray);
+  background: var(--segmented-track-bg);
   border-color: var(--border-subtle);
   color: var(--ink-primary);
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
 }
 
 .icon-btn.is-pinned {
@@ -438,7 +504,7 @@ body.is-tauri-native .edge-dock-pill {
 }
 
 /* ==========================================================================
-   2. Multi-Basket Switcher Tabs
+   2. Multi-Basket Switcher Tabs (Specular Elevated Active Pill)
    ========================================================================== */
 .basket-tabs-bar {
   padding: 8px 14px;
@@ -452,20 +518,27 @@ body.is-tauri-native .edge-dock-pill {
 }
 
 .basket-tab {
-  height: 29px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 11px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-default);
   background: var(--bg-card);
   color: var(--ink-secondary);
   font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.004em;
+  box-shadow: var(--shadow-xs);
   display: inline-flex;
   align-items: center;
   gap: 6px;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: all 140ms ease;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 140ms var(--ease-apple-out),
+    border-color 140ms var(--ease-apple-out),
+    color 140ms var(--ease-apple-out),
+    box-shadow 140ms var(--ease-apple-out);
 }
 
 .basket-tab:hover {
@@ -473,10 +546,17 @@ body.is-tauri-native .edge-dock-pill {
   color: var(--ink-primary);
 }
 
+.basket-tab:active {
+  transform: scale(0.96);
+}
+
 .basket-tab.is-active {
   background: var(--ink-primary);
   border-color: var(--ink-primary);
   color: var(--bg-card);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+    0 2px 6px rgba(25, 25, 23, 0.16);
 }
 
 .basket-dot {
@@ -492,13 +572,15 @@ body.is-tauri-native .edge-dock-pill {
 
 .basket-count-tag {
   font-family: var(--font-mono);
-  font-size: 10.5px;
-  opacity: 0.82;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  opacity: 0.85;
 }
 
 .basket-add-btn {
-  height: 29px;
-  padding: 0 9px;
+  height: 30px;
+  padding: 0 10px;
   border-radius: var(--radius-pill);
   border: 1px dashed var(--border-strong);
   background: transparent;
@@ -507,6 +589,11 @@ body.is-tauri-native .edge-dock-pill {
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 130ms var(--ease-apple-out),
+    border-color 130ms var(--ease-apple-out),
+    color 130ms var(--ease-apple-out);
 }
 
 .basket-add-btn:hover {
@@ -516,14 +603,18 @@ body.is-tauri-native .edge-dock-pill {
   background: var(--accent-magnetic-soft);
 }
 
+.basket-add-btn:active {
+  transform: scale(0.96);
+}
+
 /* ==========================================================================
-   3. Scrollable Shelf Workspace (Drop Zone + Fan Deck + Item Cards)
+   3. Scrollable Shelf Workspace (Opaque Surfaces — Never Blurred)
    ========================================================================== */
 .capsule-main-scroll {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  padding: 11px 14px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -536,10 +627,10 @@ body.is-tauri-native .edge-dock-pill {
   gap: 10px;
 }
 
-/* Magnetic Drop Zone */
+/* Concentric Magnetic Drop Zone (outer 18px = inner 9px btn + 9px/12px pad) */
 .magnetic-drop-zone {
   border: 1.5px dashed var(--border-strong);
-  border-radius: var(--radius-lg);
+  border-radius: 18px;
   background: var(--bg-card-subtle);
   padding: 13px 14px;
   text-align: center;
@@ -548,7 +639,12 @@ body.is-tauri-native .edge-dock-pill {
   align-items: center;
   gap: 8px;
   position: relative;
-  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+  box-shadow: inset 0 1px 0 0 var(--glass-specular-top);
+  transition:
+    border-color 160ms var(--ease-apple-out),
+    background-color 160ms var(--ease-apple-out),
+    transform 160ms var(--ease-apple-out),
+    box-shadow 160ms var(--ease-apple-out);
 }
 
 .magnetic-drop-zone.is-drag-hover {
@@ -565,8 +661,9 @@ body.is-tauri-native .edge-dock-pill {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
+  letter-spacing: -0.006em;
   color: var(--ink-primary);
 }
 
@@ -576,13 +673,13 @@ body.is-tauri-native .edge-dock-pill {
 }
 
 .magnetic-drop-zone.is-shaking .drop-shake-cursor {
-  animation: cursorShakeDemo 680ms ease-in-out infinite;
+  animation: cursorShakeDemo 680ms var(--ease-apple-inout) infinite;
 }
 
 .drop-subhint {
   font-size: 11.5px;
   color: var(--ink-secondary);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .drop-actions-row {
@@ -607,9 +704,14 @@ body.is-tauri-native .edge-dock-pill {
   color: var(--ink-primary);
   font-size: 12px;
   font-weight: 600;
+  letter-spacing: -0.004em;
   white-space: nowrap;
   box-shadow: var(--shadow-xs);
-  transition: all 130ms ease;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 130ms var(--ease-apple-out),
+    border-color 130ms var(--ease-apple-out),
+    box-shadow 130ms var(--ease-apple-out);
 }
 
 .btn:hover:not(:disabled) {
@@ -618,7 +720,7 @@ body.is-tauri-native .edge-dock-pill {
 }
 
 .btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.97);
 }
 
 .btn:disabled {
@@ -643,6 +745,9 @@ body.is-tauri-native .edge-dock-pill {
   background: var(--accent-magnetic);
   border-color: var(--accent-magnetic);
   color: #FFFFFF;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+    0 2px 6px rgba(224, 90, 51, 0.22);
 }
 
 .btn-magnetic:hover:not(:disabled) {
@@ -654,22 +759,24 @@ body.is-tauri-native .edge-dock-pill {
 .snippet-drawer {
   background: var(--bg-card);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  border-radius: 16px;
   padding: 10px 12px;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: 7px;
+  animation: itemDropIn 200ms var(--ease-apple-sheet);
 }
 
 .snippet-input,
 .snippet-textarea {
   width: 100%;
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-xs);
+  border-radius: 8px;
   background: var(--bg-input);
   padding: 6px 9px;
   font-size: 12.5px;
+  transition: border-color 140ms var(--ease-apple-out);
 }
 
 .snippet-textarea {
@@ -677,16 +784,17 @@ body.is-tauri-native .edge-dock-pill {
   resize: vertical;
 }
 
-/* Stacked Fan Deck & Filter Bar */
+/* Stacked Fan Deck & Concentric Segmented Selection Bar */
 .fan-filter-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 10px;
-  border-radius: var(--radius-md);
+  padding: 7px 10px;
+  border-radius: 14px;
   background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-default);
+  box-shadow: var(--shadow-xs);
 }
 
 .fan-stack-summary {
@@ -698,15 +806,15 @@ body.is-tauri-native .edge-dock-pill {
 
 .mini-fan-deck {
   position: relative;
-  width: 34px;
-  height: 26px;
+  width: 36px;
+  height: 28px;
   flex-shrink: 0;
 }
 
 .fan-card-layer {
   position: absolute;
-  inset: 2px 4px;
-  border-radius: 4px;
+  inset: 2px 3px;
+  border-radius: 5px;
   background: var(--bg-tray);
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-xs);
@@ -714,12 +822,12 @@ body.is-tauri-native .edge-dock-pill {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
 }
 
-.fan-card-layer:nth-child(1) { transform: rotate(-10deg) translateX(-3px); z-index: 1; }
-.fan-card-layer:nth-child(2) { transform: rotate(8deg) translateX(3px); z-index: 2; }
+.fan-card-layer:nth-child(1) { transform: rotate(-10deg) translate3d(-3px, 0, 0); z-index: 1; }
+.fan-card-layer:nth-child(2) { transform: rotate(8deg) translate3d(3px, 0, 0); z-index: 2; }
 .fan-card-layer:nth-child(3) { transform: rotate(0deg); z-index: 3; border-color: var(--accent-magnetic); }
 
 .fan-card-layer img {
@@ -731,47 +839,65 @@ body.is-tauri-native .edge-dock-pill {
 .fan-stats-text {
   font-size: 12px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-primary);
   white-space: nowrap;
 }
 
 .fan-stats-sub {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
+  letter-spacing: 0.01em;
   font-weight: 500;
   color: var(--ink-muted);
 }
 
+/* Concentric Segmented Selection Track: outer 10px = inner 7px + 3px padding */
 .selection-pills {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--segmented-track-bg);
+  border: 1px solid var(--border-subtle);
 }
 
 .mini-pill-btn {
   height: 24px;
   padding: 0 8px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-default);
-  background: var(--bg-card-subtle);
+  border-radius: 7px;
+  border: none;
+  background: transparent;
   color: var(--ink-secondary);
   font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.008em;
+  font-variant-numeric: tabular-nums;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 140ms var(--ease-apple-out),
+    color 140ms var(--ease-apple-out),
+    box-shadow 140ms var(--ease-apple-out);
 }
 
 .mini-pill-btn:hover {
-  border-color: var(--border-strong);
   color: var(--ink-primary);
 }
 
+.mini-pill-btn:active {
+  transform: scale(0.96);
+}
+
 .mini-pill-btn.is-active {
-  background: var(--ink-primary);
-  border-color: var(--ink-primary);
-  color: var(--bg-card);
+  background: var(--segmented-pill-bg);
+  color: var(--ink-primary);
+  box-shadow: var(--segmented-pill-shadow);
 }
 
 /* ==========================================================================
-   Item Cards List
+   Item Cards List (Concentric outer 16px = inner 8px thumb + 8px padding)
    ========================================================================== */
 .shelf-items-list {
   display: flex;
@@ -790,14 +916,17 @@ body.is-tauri-native .edge-dock-pill {
 .shelf-item-card {
   background: var(--bg-card);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  border-radius: 16px;
   padding: 8px 10px;
   box-shadow: var(--shadow-xs);
   display: flex;
   align-items: center;
   gap: 9px;
-  animation: itemDropIn 260ms var(--ease-spring);
-  transition: border-color 130ms ease, box-shadow 130ms ease, transform 130ms ease;
+  animation: itemDropIn 250ms var(--ease-apple-sheet);
+  transition:
+    transform 100ms var(--ease-apple-out),
+    border-color 140ms var(--ease-apple-out),
+    box-shadow 140ms var(--ease-apple-out);
 }
 
 .shelf-item-card:hover {
@@ -831,6 +960,11 @@ body.is-tauri-native .edge-dock-pill {
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
+  transition: transform 80ms var(--ease-apple-out);
+}
+
+.item-thumb-box:active {
+  transform: scale(0.95);
 }
 
 .item-thumb-img {
@@ -842,10 +976,11 @@ body.is-tauri-native .edge-dock-pill {
 
 .item-ext-badge {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.012em;
   padding: 2px 5px;
-  border-radius: 4px;
+  border-radius: 5px;
   background: var(--bg-card);
   color: var(--ink-primary);
   border: 1px solid var(--border-default);
@@ -880,6 +1015,7 @@ body.is-tauri-native .edge-dock-pill {
 .item-name {
   font-size: 12.5px;
   font-weight: 700;
+  letter-spacing: -0.004em;
   color: var(--ink-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -892,6 +1028,7 @@ body.is-tauri-native .edge-dock-pill {
   gap: 6px;
   flex-wrap: wrap;
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-muted);
 }
 
@@ -904,8 +1041,9 @@ body.is-tauri-native .edge-dock-pill {
   background: var(--accent-shield-soft);
   border: 1px solid var(--accent-shield-border);
   color: var(--accent-shield);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 .unstripped-badge {
@@ -917,8 +1055,9 @@ body.is-tauri-native .edge-dock-pill {
   background: var(--accent-ochre-soft);
   border: 1px solid var(--accent-ochre-border);
   color: var(--accent-ochre);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .item-row-actions {
@@ -929,9 +1068,9 @@ body.is-tauri-native .edge-dock-pill {
 }
 
 .row-act-btn {
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
   border: none;
   background: transparent;
   color: var(--ink-muted);
@@ -939,11 +1078,16 @@ body.is-tauri-native .edge-dock-pill {
   align-items: center;
   justify-content: center;
   font-size: 12px;
+  transition: transform 80ms var(--ease-apple-out), background-color 120ms var(--ease-apple-out), color 120ms var(--ease-apple-out);
 }
 
 .row-act-btn:hover {
   background: var(--bg-tray);
   color: var(--ink-primary);
+}
+
+.row-act-btn:active {
+  transform: scale(0.93);
 }
 
 .row-act-btn.is-delete:hover {
@@ -965,32 +1109,41 @@ body.is-tauri-native .edge-dock-pill {
 }
 
 .magic-btn {
-  height: 33px;
+  height: 34px;
   padding: 0 8px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   border: 1px solid var(--border-default);
   background: var(--bg-card);
   color: var(--ink-primary);
   font-size: 11.5px;
   font-weight: 700;
+  letter-spacing: -0.004em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
   white-space: nowrap;
   box-shadow: var(--shadow-xs);
-  transition: all 130ms ease;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    border-color 140ms var(--ease-apple-out),
+    color 140ms var(--ease-apple-out),
+    box-shadow 140ms var(--ease-apple-out);
 }
 
 .magic-btn:hover:not(:disabled) {
   border-color: var(--accent-magnetic);
   color: var(--accent-magnetic);
-  transform: translateY(-1px);
+  transform: translate3d(0, -1px, 0);
 }
 
 .magic-btn.is-shield:hover:not(:disabled) {
   border-color: var(--accent-shield);
   color: var(--accent-shield);
+}
+
+.magic-btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .magic-btn:disabled {
@@ -999,23 +1152,29 @@ body.is-tauri-native .edge-dock-pill {
 }
 
 /* ==========================================================================
-   5. Primary Zero-Fail CF_HDROP Output Dock
+   5. Primary Zero-Fail CF_HDROP Output Dock — 4-Layer Liquid Glass Chrome
    ========================================================================== */
 .output-dock {
   padding: 10px 14px 12px;
-  background: var(--bg-card);
-  border-top: 1px solid var(--border-subtle);
+  background: var(--glass-dock-fill);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-top: 1px solid var(--glass-border-outer);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-specular-top),
+    0 -4px 16px -6px rgba(25, 25, 23, 0.06);
   display: flex;
   flex-direction: column;
   gap: 7px;
   flex-shrink: 0;
+  z-index: 15;
 }
 
 .hero-copy-btn {
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   padding: 6px 14px;
-  border-radius: var(--radius-md);
+  border-radius: 12px;
   border: 1px solid var(--accent-magnetic);
   background: var(--accent-magnetic);
   color: #FFFFFF;
@@ -1025,7 +1184,9 @@ body.is-tauri-native .edge-dock-pill {
   align-items: center;
   justify-content: center;
   gap: 1px;
-  transition: background-color 140ms ease, transform 90ms ease;
+  transition:
+    transform 80ms var(--ease-apple-out),
+    background-color 140ms var(--ease-apple-out);
 }
 
 .hero-copy-btn:hover:not(:disabled) {
@@ -1034,7 +1195,7 @@ body.is-tauri-native .edge-dock-pill {
 }
 
 .hero-copy-btn:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.975);
 }
 
 .hero-copy-btn:disabled {
@@ -1046,14 +1207,16 @@ body.is-tauri-native .edge-dock-pill {
 .hero-copy-main {
   font-size: 13.5px;
   font-weight: 700;
+  letter-spacing: -0.006em;
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
 .hero-copy-sub {
-  font-size: 10.5px;
-  opacity: 0.9;
+  font-size: 11px;
+  letter-spacing: 0.008em;
+  opacity: 0.92;
   font-weight: 500;
 }
 
@@ -1066,15 +1229,17 @@ body.is-tauri-native .edge-dock-pill {
 
 .btn-dock-sec {
   flex: 1 1 auto;
-  height: 29px;
+  height: 30px;
   font-size: 11.5px;
+  border-radius: 9px;
 }
 
 .btn-clear-danger {
   flex: 0 0 auto;
-  height: 29px;
-  padding: 0 10px;
+  height: 30px;
+  padding: 0 11px;
   font-size: 11.5px;
+  border-radius: 9px;
   color: var(--status-danger);
 }
 
@@ -1084,14 +1249,13 @@ body.is-tauri-native .edge-dock-pill {
 }
 
 /* ==========================================================================
-   6. Modals & Toasts
+   6. Modals & Toasts — 4-Layer Liquid Glass over Clean Scrim (No Glass-on-Glass)
    ========================================================================== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 800;
   background: var(--bg-backdrop);
-  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1103,10 +1267,13 @@ body.is-tauri-native .edge-dock-pill {
   max-width: 410px;
   max-height: calc(100vh - 36px);
   overflow-y: auto;
-  background: var(--bg-card);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-modal);
+  background: var(--glass-modal-fill);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border-outer);
+  border-radius: 20px;
+  box-shadow: var(--glass-shadow-modal);
+  animation: modalRise 220ms var(--ease-apple-sheet);
   display: flex;
   flex-direction: column;
 }
@@ -1121,8 +1288,10 @@ body.is-tauri-native .edge-dock-pill {
 
 .modal-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
+  letter-spacing: -0.014em;
+  line-height: 1.25;
 }
 
 .modal-body {
@@ -1135,7 +1304,6 @@ body.is-tauri-native .edge-dock-pill {
 .modal-footer {
   padding: 10px 16px;
   border-top: 1px solid var(--border-subtle);
-  background: var(--bg-card-subtle);
   display: flex;
   justify-content: flex-end;
   gap: 8px;
@@ -1150,14 +1318,15 @@ body.is-tauri-native .edge-dock-pill {
 .form-label {
   font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.008em;
   color: var(--ink-secondary);
 }
 
 .form-input,
 .form-select {
-  height: 33px;
+  height: 34px;
   padding: 0 10px;
-  border-radius: var(--radius-xs);
+  border-radius: 9px;
   border: 1px solid var(--border-default);
   background: var(--bg-input);
   font-size: 12.5px;
@@ -1173,11 +1342,13 @@ body.is-tauri-native .edge-dock-pill {
 .setting-label-title {
   font-size: 13px;
   font-weight: 600;
+  letter-spacing: -0.004em;
   color: var(--ink-primary);
 }
 
 .setting-label-desc {
   font-size: 11.5px;
+  line-height: 1.48;
   color: var(--ink-muted);
   margin-top: 2px;
 }
@@ -1201,7 +1372,7 @@ body.is-tauri-native .edge-dock-pill {
   border-radius: var(--radius-pill);
   background: var(--border-strong);
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: background-color 160ms var(--ease-apple-out);
 }
 
 .switch-track::after {
@@ -1213,7 +1384,8 @@ body.is-tauri-native .edge-dock-pill {
   height: 16px;
   border-radius: 50%;
   background: #FFFFFF;
-  transition: transform 150ms ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: transform 180ms var(--ease-apple-sheet);
 }
 
 .switch-toggle input:checked + .switch-track {
@@ -1221,7 +1393,7 @@ body.is-tauri-native .edge-dock-pill {
 }
 
 .switch-toggle input:checked + .switch-track::after {
-  transform: translateX(16px);
+  transform: translate3d(16px, 0, 0);
 }
 
 .accent-picker-row {
@@ -1231,11 +1403,16 @@ body.is-tauri-native .edge-dock-pill {
 }
 
 .accent-choice {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   border: 2px solid transparent;
   padding: 0;
+  transition: transform 80ms var(--ease-apple-out);
+}
+
+.accent-choice:active {
+  transform: scale(0.92);
 }
 
 .accent-choice.is-selected {
@@ -1248,7 +1425,7 @@ body.is-tauri-native .edge-dock-pill {
   width: 100%;
   max-height: 62vh;
   object-fit: contain;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   background: var(--bg-tray);
   border: 1px solid var(--border-subtle);
 }
@@ -1256,7 +1433,7 @@ body.is-tauri-native .edge-dock-pill {
 .preview-box-text {
   background: var(--bg-tray);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   padding: 11px 13px;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -1265,29 +1442,47 @@ body.is-tauri-native .edge-dock-pill {
   overflow-y: auto;
 }
 
-/* Toast Stack */
+/* Toast Stack — Top-Right macOS HUD Placement (Never blocks bottom Hero Copy CTA!) */
 .toast-stack {
   position: fixed;
-  bottom: 16px;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 66px;
+  right: 20px;
   z-index: 8800;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  width: min(396px, calc(100vw - 24px));
+  gap: 8px;
+  width: min(340px, calc(100vw - 24px));
   pointer-events: none;
+}
+
+body.is-tauri-native .toast-stack {
+  top: 52px;
+  right: 12px;
+  left: 12px;
+  width: auto;
+}
+
+@media (max-width: 760px) {
+  .toast-stack {
+    top: 52px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
 }
 
 .toast-item {
   pointer-events: auto;
-  background: var(--ink-primary);
-  color: var(--bg-card);
-  border-radius: var(--radius-md);
+  background: var(--glass-modal-fill);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  color: var(--ink-primary);
+  border: 1px solid var(--glass-border-outer);
+  border-radius: 14px;
   padding: 10px 13px;
-  box-shadow: var(--shadow-modal);
+  box-shadow: var(--glass-shadow-modal);
   font-size: 12.5px;
-  animation: toastPop 200ms var(--ease-spring);
+  animation: toastPop 210ms var(--ease-apple-sheet);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1303,10 +1498,11 @@ body.is-tauri-native .edge-dock-pill {
 
 .toast-title {
   font-weight: 700;
+  letter-spacing: -0.006em;
 }
 
 .toast-detail {
   font-size: 11.5px;
-  opacity: 0.86;
+  color: var(--ink-secondary);
   word-break: break-all;
 }
