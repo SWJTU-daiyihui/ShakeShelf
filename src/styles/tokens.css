@@ -1,0 +1,241 @@
+/* ==========================================================================
+   ShakeShelf (摇摇匣) — Design Tokens
+   Aesthetic: "Tactile Mica Capsule & Obsidian Dock"
+   Zero purple/violet, zero neon borders, zero grid mesh backgrounds
+   ========================================================================== */
+
+:root,
+[data-theme="mica"] {
+  color-scheme: light;
+
+  /* Surfaces — Frost Mica Light (云母霜白) */
+  --bg-desktop-stage: #ECE8E0;
+  --bg-capsule: #F6F4EF;
+  --bg-tray: #EDE9E0;
+  --bg-tray-hover: #E4DFD4;
+  --bg-card: #FFFFFF;
+  --bg-card-subtle: #FAF9F6;
+  --bg-input: #FFFFFF;
+  --bg-backdrop: rgba(22, 21, 19, 0.46);
+
+  /* Ink & Typography */
+  --ink-primary: #191917;
+  --ink-secondary: #55524B;
+  --ink-muted: #868177;
+  --ink-faint: #ABA59A;
+  --ink-on-accent: #FFFFFF;
+
+  /* Hairlines & Borders */
+  --border-subtle: #E7E2D8;
+  --border-default: #DCD6CA;
+  --border-strong: #C6BEB0;
+  --border-focus: #E05A33;
+
+  /* Burnt-Amber Magnetic Accent */
+  --accent-magnetic: #E05A33;
+  --accent-magnetic-hover: #C94B27;
+  --accent-magnetic-active: #B23F1E;
+  --accent-magnetic-soft: #FDEEE9;
+  --accent-magnetic-border: #F4C3B4;
+
+  /* Emerald Privacy Shield & Live Radar */
+  --accent-shield: #1D7A58;
+  --accent-shield-soft: #E5F4ED;
+  --accent-shield-border: #B3DEC9;
+
+  /* Warm Brass / Ochre */
+  --accent-ochre: #C47A18;
+  --accent-ochre-soft: #FDF3E2;
+  --accent-ochre-border: #EED09E;
+
+  /* Danger */
+  --status-danger: #C53A2B;
+  --status-danger-soft: #FDECE9;
+  --status-danger-border: #F2BEB7;
+
+  /* Tactile Capsule Elevations */
+  --shadow-xs: 0 1px 2px rgba(25, 25, 23, 0.045);
+  --shadow-card: 0 1px 3px rgba(25, 25, 23, 0.05), 0 6px 16px rgba(25, 25, 23, 0.04);
+  --shadow-card-hover: 0 3px 10px rgba(25, 25, 23, 0.08);
+  --shadow-capsule: 0 22px 54px rgba(25, 25, 23, 0.16), 0 4px 14px rgba(25, 25, 23, 0.08);
+  --shadow-hero-btn: 0 3px 10px rgba(224, 90, 51, 0.28), 0 1px 2px rgba(25, 25, 23, 0.12);
+  --shadow-modal: 0 18px 44px rgba(25, 25, 23, 0.20), 0 3px 10px rgba(25, 25, 23, 0.08);
+
+  --grain-opacity: 0.025;
+}
+
+[data-theme="obsidian"] {
+  color-scheme: dark;
+
+  /* Surfaces — Obsidian Glass Dark (曜石暗舱) */
+  --bg-desktop-stage: #0D0E10;
+  --bg-capsule: #141619;
+  --bg-tray: #1B1E23;
+  --bg-tray-hover: #24282F;
+  --bg-card: #202328;
+  --bg-card-subtle: #1A1D21;
+  --bg-input: #17191D;
+  --bg-backdrop: rgba(5, 6, 8, 0.72);
+
+  /* Ink & Typography */
+  --ink-primary: #ECEAE4;
+  --ink-secondary: #ACA89F;
+  --ink-muted: #7C786F;
+  --ink-faint: #55524B;
+  --ink-on-accent: #FFFFFF;
+
+  /* Hairlines & Borders */
+  --border-subtle: #282C33;
+  --border-default: #31363E;
+  --border-strong: #434954;
+  --border-focus: #E66743;
+
+  /* Burnt-Amber Magnetic Accent */
+  --accent-magnetic: #E56642;
+  --accent-magnetic-hover: #F07653;
+  --accent-magnetic-active: #CC5432;
+  --accent-magnetic-soft: rgba(229, 102, 66, 0.15);
+  --accent-magnetic-border: rgba(229, 102, 66, 0.38);
+
+  /* Emerald Privacy Shield */
+  --accent-shield: #32B883;
+  --accent-shield-soft: rgba(50, 184, 131, 0.15);
+  --accent-shield-border: rgba(50, 184, 131, 0.34);
+
+  /* Warm Ochre */
+  --accent-ochre: #E5A13B;
+  --accent-ochre-soft: rgba(229, 161, 59, 0.15);
+  --accent-ochre-border: rgba(229, 161, 59, 0.35);
+
+  /* Danger */
+  --status-danger: #E65C4D;
+  --status-danger-soft: rgba(230, 92, 77, 0.15);
+  --status-danger-border: rgba(230, 92, 77, 0.35);
+
+  /* Dark Elevations */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.34), 0 8px 20px rgba(0, 0, 0, 0.24);
+  --shadow-card-hover: 0 4px 14px rgba(0, 0, 0, 0.44);
+  --shadow-capsule: 0 26px 64px rgba(0, 0, 0, 0.62), 0 4px 16px rgba(0, 0, 0, 0.42);
+  --shadow-hero-btn: 0 4px 14px rgba(229, 102, 66, 0.28), 0 1px 3px rgba(0, 0, 0, 0.36);
+  --shadow-modal: 0 24px 52px rgba(0, 0, 0, 0.65);
+
+  --grain-opacity: 0.032;
+}
+
+:root {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", "Cascadia Mono", Consolas, monospace;
+
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.tabular-nums {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  user-select: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+/* Keyframes */
+@keyframes radarPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.32);
+    opacity: 0.6;
+  }
+}
+
+@keyframes cursorShakeDemo {
+  0%   { transform: translateX(0) rotate(0deg); }
+  15%  { transform: translateX(-22px) rotate(-8deg); }
+  32%  { transform: translateX(24px) rotate(8deg); }
+  50%  { transform: translateX(-20px) rotate(-7deg); }
+  68%  { transform: translateX(20px) rotate(7deg); }
+  84%  { transform: translateX(-10px) rotate(-3deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+
+@keyframes itemDropIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastPop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

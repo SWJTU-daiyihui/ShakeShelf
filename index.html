@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="mica">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShakeShelf · 摇摇匣 — Windows 摇一摇悬浮超级中转站</title>
+  <meta
+    name="description"
+    content="ShakeShelf（摇摇匣）—— 拖住文件摇晃鼠标召唤悬浮暂存舱，跨十几个文件夹收集素材，一键抹除照片 GPS 定位隐私、多图无缝拼长图、打包干净 ZIP，原生 CF_HDROP 协议一键塞入剪贴板发微信。"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/src/styles/tokens.css" />
+  <link rel="stylesheet" href="/src/styles/capsule.css" />
+</head>
+<body class="shelf-body" data-layout="capsule">
+  <!-- Edge-Docked Mini Pill State (Active when isDockedCollapsed === true) -->
+  <button id="edge-dock-pill" class="edge-dock-pill" type="button" data-side="right" hidden title="点击从屏幕边缘展开摇摇匣">
+    <span>摇摇匣</span>
+    <span id="edge-dock-count" class="edge-dock-count">0</span>
+    <span style="font-size: 11.5px; opacity: 0.88;">点击展开</span>
+  </button>
+
+  <div class="desktop-stage">
+    <!-- Browser Showcase Header Bar (Hidden automatically in Tauri .exe compact window) -->
+    <div id="browser-stage-bar" class="browser-stage-bar">
+      <div class="stage-bar-left">
+        <span class="stage-pill-tag">桌面悬浮模拟台</span>
+        <span id="engine-mode-label">网页交互引擎已就绪 · 支持拖入本地真实文件与照片</span>
+      </div>
+
+      <div class="viewport-mode-switch" role="group" aria-label="视图形态切换">
+        <button id="btn-layout-capsule" class="vp-mode-btn is-active" type="button">胶囊悬浮态 (440×640)</button>
+        <button id="btn-layout-workbench" class="vp-mode-btn" type="button">宽屏工作台态</button>
+      </div>
+    </div>
+
+    <div class="desktop-ambient-wrapper">
+      <!-- Left Ambient Cross-Folder Simulation Cards (Browser Capsule showcase) -->
+      <aside class="ambient-folders-col" aria-hidden="true">
+        <div class="ambient-folder-card" data-demo-slot="0">
+          <span class="ambient-folder-path">桌面 \ 12月差旅 \</span>
+          <span class="ambient-folder-file">🧾 出差电子发票截图.png</span>
+        </div>
+        <div class="ambient-folder-card" data-demo-slot="1">
+          <span class="ambient-folder-path">D:\FigmaExports \ Q4 \</span>
+          <span class="ambient-folder-file">🎨 产品UI改版设计稿.png</span>
+        </div>
+        <div class="ambient-folder-card" data-demo-slot="2">
+          <span class="ambient-folder-path">E:\WorkDocs \ 年度总结 \</span>
+          <span class="ambient-folder-file">📄 Q4项目复盘汇报.docx</span>
+        </div>
+      </aside>
+
+      <!-- ================================================================
+           Main ShakeShelf Floating Capsule
+           ================================================================ -->
+      <main id="shelf-capsule" class="shelf-capsule" aria-label="ShakeShelf 摇摇匣悬浮中转站">
+        <!-- 1. Top Capsule Bar -->
+        <header class="capsule-topbar">
+          <div class="brand-cluster">
+            <span class="brand-icon-box" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                <polyline points="2 12 12 17 22 12" />
+                <polyline points="2 17 12 22 22 17" />
+              </svg>
+            </span>
+            <div class="brand-titles">
+              <h1 class="brand-h1">ShakeShelf</h1>
+              <span class="brand-sub">摇摇匣</span>
+            </div>
+          </div>
+
+          <div id="shake-radar-pill" class="shake-radar-pill" title="60Hz 零钩子光标摇晃采样状态">
+            <span class="radar-dot" aria-hidden="true"></span>
+            <span id="shake-radar-text">摇一摇监听 · 已召唤 0 次</span>
+          </div>
+
+          <div class="topbar-actions">
+            <button id="btn-toggle-pin" class="icon-btn is-pinned" type="button" title="切换窗口始终置顶">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="17" x2="12" y2="22" />
+                <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" />
+              </svg>
+            </button>
+
+            <button id="btn-dock-collapse" class="icon-btn" type="button" title="贴边隐身收起为迷你胶囊">
+              <span>贴边</span>
+            </button>
+
+            <button id="btn-theme-toggle" class="icon-btn" type="button" title="切换云母霜白与曜石暗舱主题">
+              <span id="theme-btn-text">暗舱</span>
+            </button>
+
+            <button id="btn-open-settings" class="icon-btn" type="button" title="摇一摇灵敏度与隐私自动化设置">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- 2. Multi-Basket Switcher Tabs -->
+        <nav id="basket-tabs-bar" class="basket-tabs-bar" aria-label="多工作篮分区">
+          <div id="basket-tabs-list" style="display: flex; align-items: center; gap: 6px;"></div>
+          <button id="btn-open-new-basket" class="basket-add-btn" type="button">+ 新建篮</button>
+        </nav>
+
+        <!-- 3. Main Scrollable Workspace -->
+        <div class="capsule-main-scroll">
+          <div class="workbench-left-col">
+            <!-- Magnetic Drop Zone -->
+            <section id="magnetic-drop-zone" class="magnetic-drop-zone" aria-label="磁吸文件拖放区">
+              <input id="hidden-file-picker" type="file" multiple hidden />
+              <div class="drop-headline-row">
+                <span class="drop-shake-cursor" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4l7.07 17 2.51-7.39L21 11.07z" />
+                  </svg>
+                </span>
+                <span id="drop-zone-title">拖入任意文件 / 图片 / 文字</span>
+              </div>
+              <div id="drop-zone-subhint" class="drop-subhint">
+                按住文件左右晃动鼠标即可在光标旁召唤 · 支持跨 10+ 文件夹连续收集
+              </div>
+
+              <div class="drop-actions-row">
+                <button id="btn-demo-shake" class="btn btn-demo-amber" type="button">
+                  <span>✨ 15秒模拟摇一摇收集</span>
+                </button>
+                <button id="btn-toggle-snippet" class="btn" type="button">
+                  <span>+ 随手贴文本/链接</span>
+                </button>
+                <button id="btn-browse-files" class="btn" type="button">
+                  <span>选本地文件</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Inline Quick Text/URL Snippet Drawer -->
+            <section id="snippet-drawer" class="snippet-drawer" hidden aria-label="随手贴文本或链接">
+              <input
+                id="snippet-title-input"
+                class="snippet-input"
+                type="text"
+                placeholder="备注标题（可选，如：收件地址 / 会议号）"
+              />
+              <textarea
+                id="snippet-text-input"
+                class="snippet-textarea"
+                placeholder="粘贴文字、网址链接或快递地址，将自动作为独立文本卡片暂存..."
+              ></textarea>
+              <div style="display: flex; justify-content: flex-end; gap: 6px;">
+                <button id="btn-cancel-snippet" class="btn" type="button">取消</button>
+                <button id="btn-save-snippet" class="btn btn-magnetic" type="button">存入当前舱</button>
+              </div>
+            </section>
+
+            <!-- Stacked Fan Deck Summary & Filter Bar -->
+            <div id="fan-filter-bar" class="fan-filter-bar">
+              <div class="fan-stack-summary">
+                <div id="mini-fan-deck" class="mini-fan-deck" aria-hidden="true"></div>
+                <div>
+                  <div id="fan-stats-text" class="fan-stats-text">当前舱 0 项</div>
+                  <div id="fan-stats-sub" class="fan-stats-sub">0 B</div>
+                </div>
+              </div>
+
+              <div class="selection-pills">
+                <button id="btn-select-all" class="mini-pill-btn" type="button">全选</button>
+                <button id="btn-select-images" class="mini-pill-btn" type="button">仅选图片</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item Cards List -->
+          <div class="workbench-right-col">
+            <div id="shelf-items-list" class="shelf-items-list" role="list" aria-label="暂存舱文件列表"></div>
+          </div>
+        </div>
+
+        <!-- 4. In-Shelf Magic Toolbar (3 Signature Operations) -->
+        <section class="magic-toolbar" aria-label="舱内顺手魔法操作">
+          <button id="btn-magic-zip" class="magic-btn" type="button" title="将勾选或当前舱全部零散文件一键打包为干净的 .zip">
+            <span>📦 一键打包 ZIP</span>
+          </button>
+          <button id="btn-magic-exif" class="magic-btn is-shield" type="button" title="发原图前一键抹除照片 GPS 经纬度与手机设备 EXIF 隐私">
+            <span>🛡️ 照片去定位隐私</span>
+          </button>
+          <button id="btn-magic-stitch" class="magic-btn" type="button" title="将多张截图或照片纵向无缝拼接为一张高清长图">
+            <span>🖼️ 多图拼长图</span>
+          </button>
+        </section>
+
+        <!-- 5. Primary Zero-Fail CF_HDROP Output Dock -->
+        <footer class="output-dock">
+          <button id="btn-hero-copy" class="hero-copy-btn" type="button">
+            <span class="hero-copy-main">
+              <span>⚡ 一键塞入剪贴板</span>
+              <span id="hero-copy-count-badge" class="tabular-nums">（全部 0 个文件）</span>
+            </span>
+            <span class="hero-copy-sub">原生 CF_HDROP 协议 · 切到微信 / 钉钉 / 飞书直接按 Ctrl+V 一次全部发出</span>
+          </button>
+
+          <div class="secondary-dock-row">
+            <button id="btn-open-export-folder" class="btn btn-dock-sec" type="button">
+              <span>📂 批量归档到文件夹</span>
+            </button>
+            <button id="btn-clear-basket" class="btn btn-clear-danger" type="button">
+              <span>清空当前舱</span>
+            </button>
+          </div>
+        </footer>
+      </main>
+
+      <!-- Right Ambient Cross-Folder Simulation Cards (Browser Capsule showcase) -->
+      <aside class="ambient-folders-col" aria-hidden="true">
+        <div class="ambient-folder-card" data-demo-slot="3">
+          <span class="ambient-folder-path">Downloads \ 财务模板 \</span>
+          <span class="ambient-folder-file">📊 报销明细汇总表.csv</span>
+        </div>
+        <div class="ambient-folder-card" data-demo-slot="4">
+          <span class="ambient-folder-path">剪贴板速记 \ 随手贴 \</span>
+          <span class="ambient-folder-file">📌 客户收件地址与会议链接.txt</span>
+        </div>
+        <div class="ambient-folder-card">
+          <span class="ambient-folder-path">发送目标 \ 微信 / 飞书 \</span>
+          <span class="ambient-folder-file" style="color: var(--accent-shield);">⚡ 直接 Ctrl+V 一次全发</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       Modal 1: Create New Basket
+       ==================================================================== -->
+  <div id="new-basket-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="new-basket-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="new-basket-title" class="modal-title">新建独立工作篮</h2>
+        <button id="btn-close-new-basket" class="row-act-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label class="form-label" for="new-basket-name-input">工作篮名称</label>
+          <input id="new-basket-name-input" class="form-input" type="text" placeholder="例如：周五汇报附件 / 旅游原图" maxlength="24" />
+        </div>
+        <div class="form-field">
+          <span class="form-label">标识色彩</span>
+          <div id="basket-accent-choices" class="accent-picker-row">
+            <button class="accent-choice is-selected" type="button" data-color="#E05A33" style="background: #E05A33;" aria-label="琥珀橘"></button>
+            <button class="accent-choice" type="button" data-color="#1D7A58" style="background: #1D7A58;" aria-label="松石绿"></button>
+            <button class="accent-choice" type="button" data-color="#C47A18" style="background: #C47A18;" aria-label="暖铜金"></button>
+            <button class="accent-choice" type="button" data-color="#4A607A" style="background: #4A607A;" aria-label="岩板蓝"></button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-new-basket" class="btn" type="button">取消</button>
+        <button id="btn-confirm-new-basket" class="btn btn-magnetic" type="button">创建并切换</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       Modal 2: Batch Export / Archive to Folder
+       ==================================================================== -->
+  <div id="export-folder-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="export-folder-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="export-folder-title" class="modal-title">批量归档到目标文件夹</h2>
+        <button id="btn-close-export-folder" class="row-act-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label class="form-label" for="export-target-dir-input">目标文件夹路径</label>
+          <input
+            id="export-target-dir-input"
+            class="form-input"
+            type="text"
+            value=""
+            placeholder="留空默认归档至 文档/ShakeShelf_归档（或输入自定义文件夹路径）"
+          />
+        </div>
+        <div class="setting-switch-row">
+          <div>
+            <div class="setting-label-title">归档后清空已移出项（移动模式）</div>
+            <div class="setting-label-desc">关闭则保留暂存舱内副本；开启则在导出后从当前舱移除。</div>
+          </div>
+          <label class="switch-toggle">
+            <input id="export-move-checkbox" type="checkbox" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-export-folder" class="btn" type="button">取消</button>
+        <button id="btn-confirm-export-folder" class="btn btn-magnetic" type="button">立即归档</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       Modal 3: Shake & Privacy Settings
+       ==================================================================== -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="settings-modal-title" class="modal-title">摇一摇召唤与隐私设置</h2>
+        <button id="btn-close-settings" class="row-act-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-switch-row">
+          <div>
+            <div class="setting-label-title">启用鼠标摇一摇召唤悬浮舱</div>
+            <div class="setting-label-desc">60Hz 零钩子纯坐标采样，不注入系统底层 DLL，安全软件零误报。</div>
+          </div>
+          <label class="switch-toggle">
+            <input id="cfg-shake-enabled" type="checkbox" checked />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+
+        <div class="setting-switch-row">
+          <div>
+            <div class="setting-label-title">仅按住左键拖拽（或按住 Shift）时触发</div>
+            <div class="setting-label-desc">防止日常浏览网页快速移动光标时误召唤。</div>
+          </div>
+          <label class="switch-toggle">
+            <input id="cfg-require-mousedown" type="checkbox" checked />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+
+        <div class="form-field">
+          <div style="display: flex; justify-content: space-between;">
+            <label class="form-label" for="cfg-sensitivity">摇晃幅度灵敏度</label>
+            <span id="cfg-sensitivity-label" class="tabular-nums" style="font-size: 11.5px; color: var(--accent-magnetic); font-weight: 700;">0.65</span>
+          </div>
+          <input id="cfg-sensitivity" type="range" min="0.25" max="0.90" step="0.05" value="0.65" style="accent-color: var(--accent-magnetic);" />
+        </div>
+
+        <div class="form-field">
+          <div style="display: flex; justify-content: space-between;">
+            <label class="form-label" for="cfg-min-reversals">触发所需往返摇晃次数</label>
+            <span id="cfg-reversals-label" class="tabular-nums" style="font-size: 11.5px; font-weight: 700;">3 次</span>
+          </div>
+          <input id="cfg-min-reversals" type="range" min="2" max="6" step="1" value="3" style="accent-color: var(--accent-magnetic);" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="cfg-dock-side">屏幕贴边隐身停靠侧</label>
+          <select id="cfg-dock-side" class="form-select">
+            <option value="right">屏幕右侧边缘（推荐）</option>
+            <option value="left">屏幕左侧边缘</option>
+          </select>
+        </div>
+
+        <div class="setting-switch-row">
+          <div>
+            <div class="setting-label-title">拖入照片时自动抹除 EXIF / GPS 定位</div>
+            <div class="setting-label-desc">开启后所有入舱照片自动重编码剥离经纬度与设备隐私。</div>
+          </div>
+          <label class="switch-toggle">
+            <input id="cfg-auto-strip-exif" type="checkbox" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-settings" class="btn" type="button">取消</button>
+        <button id="btn-save-settings" class="btn btn-magnetic" type="button">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       Modal 4: Item Image / Stitched Long-Image / Text Preview Lightbox
+       ==================================================================== -->
+  <div id="preview-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title" hidden>
+    <div class="modal-sheet" style="max-width: 560px;">
+      <div class="modal-header">
+        <h2 id="preview-modal-title" class="modal-title">文件预览</h2>
+        <button id="btn-close-preview" class="row-act-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="preview-modal-img" class="preview-box-img" src="" alt="预览图片" hidden />
+        <div id="preview-modal-text" class="preview-box-text" hidden></div>
+        <div id="preview-modal-meta" style="font-size: 11.5px; color: var(--ink-muted);"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-preview-download" class="btn" type="button" hidden>下载此文件</button>
+        <button id="btn-preview-ok" class="btn btn-magnetic" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
